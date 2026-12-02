@@ -223,7 +223,7 @@ window.CrisalixWidget.catalog({
 |-------|------|-------------|
 | `query` | string | What the doctor typed. Empty when they have not searched. |
 | `category` | string or `null` | The category the doctor picked, or `null` for all. |
-| `injectable` | `true` or `null` | `true` when the doctor is placing a point on the face: return only injectables. `null`: return every product. If three pages in a row bring no injectable, the widget stops asking for more. |
+| `injectable` | `true`, `false` or `null` | `true` when the doctor is placing a point on the face: return only injectables. `false` when the doctor adds an other treatment (creams, laser…): return only non-injectables. `null`: return every product. If three pages in a row bring no matching product, the widget stops asking for more. |
 | `page` | number | Starts at `1`. The widget asks for the next page while `hasMore` is `true`. |
 
 The widget calls it when the product picker opens (`page: 1`), when the
