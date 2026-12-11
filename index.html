@@ -49,8 +49,8 @@
          never their order — the widget orders them and adds any missing
          dependency.
 
-       ℹ Clinic modules (treatment_plan, facial_mapping) never run from a
-         public snippet. They need a SIGNED clinic launch: a JWT (HS256)
+       ℹ The clinic module facial_mapping never runs from a
+         public snippet. It needs a SIGNED clinic launch: a JWT (HS256)
          built by YOUR backend with the launch secret Crisalix gives you,
          passed as data-launch. A static page like this one cannot sign
          anything (the secret must never reach a browser), so this demo

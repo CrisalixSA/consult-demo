@@ -13,9 +13,10 @@ check the Network tab.
 | `/widget.js` request → **403**, `X-Widget-Error: unknown_token` | The `partner_id` is wrong, or the partner account is deactivated. | Check the identifier against your partner account. |
 | `/widget.js` request → **403**, `X-Widget-Error: domain_not_allowed` | The page's domain is not on your account's allowlist. | Have the hostname registered (exact hostname; subdomains are not implied). |
 | Iframe shows a start failure and the page receives `session_failed` with `data.code` `modules_required` | The snippet has neither `data-modules` nor `data-launch`. | Add `data-modules`, e.g. `data-modules="self_assessment"`. |
-| `session_failed` with `module_not_allowed` | The launch asks for a module its entry cannot run (for example `treatment_plan` in a public `data-modules`). | Public snippets only allow `capture`, `self_assessment` and `booking`; clinic modules need a signed clinic launch. |
+| `session_failed` with `module_not_allowed` | The launch asks for a module its entry cannot run (for example `facial_mapping` in a public `data-modules`), or combines `facial_mapping` with `capture` or `self_assessment`. | Public snippets only allow `capture`, `self_assessment` and `booking`; `facial_mapping` needs its own signed clinic launch. |
 | `session_failed` with `module_not_purchased` | `capture`, `self_assessment` and `booking` need your Face Assessment purchase. | Contact Crisalix to enable it. |
 | `session_failed` with `input_not_found` | A clinic launch `inputs` reference (`cs_…`, `tp_…`) does not exist within its `clinic_id`. | Send a reference you stored from an earlier event, for the same clinic. |
+| `session_failed` with `case_not_completed` | A `facial_mapping` launch has no `case`/`treatment_plan` input, or its case's self-assessment is not complete. | Run the self-assessment first (its own launch), then launch `facial_mapping` with the stored `case` or `treatment_plan` ref. |
 | `session_failed` with `invalid_signature` | The `data-launch` token is not a valid HS256 JWT signed with your launch secret. | Rebuild it on your backend with the secret Crisalix provides. |
 | `session_failed` with `link_expired` | The token is past its `exp`, or a clinic launch was already used (`jti` works once; clinic launches live at most 5 minutes). | Build a fresh token for each launch. |
 | Iframe shows *This widget is not available for this site (clinic id required)*, `X-Widget-Error: clinic_id_required` | `data-clinic-id` is missing or blank. | Add your clinic identifier as `data-clinic-id`. |
@@ -70,7 +71,7 @@ with whatever exists so far and `status: "in_progress"`.
 | `CrisalixWidget` is `undefined` when your script runs | The SDK creates `window.CrisalixWidget` when it mounts, after the page has parsed. | Subscribe once it exists (for example on `DOMContentLoaded`), or listen to the container's `crisalix:<type>` DOM events, which you can attach at any time. |
 | A listener sees the same event twice | It is registered twice. The SDK already drops duplicate events when the widget re-sends them on reload or reopen. | Register each listener once. |
 | No events from a tab the visitor closed | A closed tab sends nothing. | Treat "`session_started`, never `session_completed`" as abandonment. |
-| A clinic session never sends `session_completed` | In the clinic flow it is sent only when the doctor presses Finish, never on page loads. | Wait for Finish; read the current state with `getResults()` meanwhile. |
+| A clinic `facial_mapping` session never sends `session_completed` | In facial mapping it is sent only when the doctor presses Finish, never on page loads. | Wait for Finish; read the current state with `getResults()` meanwhile. |
 
 ## Local development checklist
 
