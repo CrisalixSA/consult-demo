@@ -146,8 +146,9 @@ and code defensively against unknown fields.
 
 The self-assessment output is **anonymous by design**. It never contains:
 
-- personal data (name, email, phone, address) — even when the visitor provided
-  it with consent, it goes to the treating clinic, not to your page;
+- personal data (name, email, phone, address) — the widget does not ask for
+  it, and a name and email you send in a signed patient link go to the
+  treating clinic, not to your page;
 - database ids (only the opaque references above are sent);
 - media (photos, 3D asset URLs) or timestamps.
 
