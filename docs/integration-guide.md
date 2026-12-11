@@ -85,11 +85,12 @@ shows the final screen again and re-sends its outputs. Every clinic launch
 opens a new consultation (a visit; patient-link and public launches open
 none). A clinic `self_assessment` launch ends on the final screen; to map the
 face afterwards, store the `case` ref and send a new launch with
-`"modules": ["facial_mapping"]`. A `treatment_plan` input opens facial mapping
-on that plan, whose points and facial mapping carry over, and a bare `case`
-opens it on the case. The
+`"modules": ["facial_mapping"]`. In that launch a `treatment_plan` input opens
+facial mapping on that plan, whose points and facial mapping carry over, and a
+`case` input starts a new plan for that case. With `self_assessment`, a
+`case` input continues (or, with `review`, reviews) that self-assessment. The
 `consultation` ref changes per session while the `treatment_plan` ref stays,
-and completion is announced only after Finish of that visit.
+and facial mapping completion is announced only after Finish of that visit.
 
 ```html
 <script src="https://<crisalix-host>/widget.js?partner_id=YOUR_PARTNER_ID" defer

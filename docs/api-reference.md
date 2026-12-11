@@ -24,12 +24,13 @@ document.querySelector("#crisalix-widget").addEventListener(
 - `window.CrisalixWidget` exists once the SDK has mounted. Subscribe after
   that, or attach `crisalix:<type>` listeners to the container, which work at
   any time.
-- Finish completes the consultation without leaving the page: the widget
+- In a `facial_mapping` session, Finish completes the consultation without
+  leaving the page: the widget
   sends `module_completed` (`facial_mapping`) and `session_completed` right
   away and shows no final screen. The plan
   stays editable; close the widget or navigate when you receive
   `session_completed`.
-- In the clinic flow only Finish sends those completion events. Editing the
+- In a `facial_mapping` session only Finish sends those completion events. Editing the
   plan afterwards and reloading a page does not send them again; pressing
   Finish again does. A repeated Finish with no changes sends identical events,
   which the SDK drops.
