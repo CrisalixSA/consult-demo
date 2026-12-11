@@ -182,11 +182,13 @@ location. There is nothing to pre-register: send a new id and it exists.
 
 ## Receiving your visitors as leads
 
-During the intake step the widget asks the visitor for contact details and
-**explicit consent**. Only with that consent does Crisalix persist the
-visitor's identity — and it is delivered to the treating clinic's console,
-**never to your page**: the results your page receives are anonymous by design
-(see the [API reference](api-reference.md) for exactly what it can read).
+The widget never asks the visitor for contact details. A public launch reaches
+the treating clinic's console as an anonymous visitor. To give the clinic a
+name and email, send them in the `patient` claim of a
+[signed patient link](#signed-launches). Either way that identity stays in the
+clinic's console and **never reaches your page**: the results your page
+receives are anonymous by design (see the [API reference](api-reference.md)
+for exactly what it can read).
 
 ## Using your own product catalog
 
