@@ -25,8 +25,8 @@ document.querySelector("#crisalix-widget").addEventListener(
   that, or attach `crisalix:<type>` listeners to the container, which work at
   any time.
 - Finish completes the consultation without leaving the page: the widget
-  sends `module_completed` (`treatment_plan`, and `facial_mapping` when it
-  ran) and `session_completed` right away and shows no final screen. The plan
+  sends `module_completed` (`facial_mapping`) and `session_completed` right
+  away and shows no final screen. The plan
   stays editable; close the widget or navigate when you receive
   `session_completed`.
 - In the clinic flow only Finish sends those completion events. Editing the
@@ -54,7 +54,8 @@ document.querySelector("#crisalix-widget").addEventListener(
 | `session_failed` | Start refused | `{ "code" }` — see below |
 
 `session_failed` codes: `modules_required`, `module_not_allowed`,
-`module_not_purchased`, `input_not_found`, `invalid_signature`,
+`module_not_purchased`, `input_not_found`, `case_not_completed`,
+`invalid_signature`,
 `link_expired`, `unknown_token`, `domain_not_allowed`, `clinic_id_required`.
 
 `refs` are opaque references: `case` (`cs_…`), `consultation` (`cn_…`),
@@ -63,8 +64,9 @@ document.querySelector("#crisalix-widget").addEventListener(
 `consultation` identifies the visit (it changes on every clinic launch) and
 `appointment` the booking; both are informational and not accepted as inputs.
 
-The `treatment_plan` output lists every item with its product, quantity,
-unit, price, planned date, urgency and areas. Injection point coordinates are
+The `facial_mapping` output names the plan, says whether it was finished and
+lists every item with its product, quantity, unit, price, planned date,
+urgency and areas. Injection point coordinates are
 never sent.
 
 Adding fields keeps version `1`. Removing or changing fields needs a new
