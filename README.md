@@ -54,7 +54,7 @@ Everything a partner configures lives in **one script tag** in `index.html`
 
 `data-modules` is **required** for a public snippet: it lists the modules the
 widget runs (`capture`, `self_assessment`, `booking`). The clinic module
-(`facial_mapping`) only runs from a signed clinic launch
+`facial_mapping` only runs, on its own, from a signed clinic launch
 (`data-launch`) that **your backend** builds with the launch secret Crisalix
 provides; a static page like this demo cannot do that. The optional
 `data-doctor-id` and `data-metadata` attributes let you attach your own data

@@ -24,11 +24,11 @@ document.querySelector("#crisalix-widget").addEventListener(
 - `window.CrisalixWidget` exists once the SDK has mounted. Subscribe after
   that, or attach `crisalix:<type>` listeners to the container, which work at
   any time.
-- Continue on Facial Mapping completes the consultation without leaving the
-  page: the widget sends `module_completed` (`facial_mapping`) and
+- In a `facial_mapping` session, Continue completes the consultation without
+  leaving the page: the widget sends `module_completed` (`facial_mapping`) and
   `session_completed` right away and shows no final screen. The plan stays
   editable; close the widget or navigate when you receive `session_completed`.
-- In the clinic flow only Continue sends those completion events. Editing the
+- In a `facial_mapping` session only Continue sends those completion events. Editing the
   plan afterwards and reloading a page does not send them again; pressing
   Continue again does. A repeated Continue with no changes sends identical
   events, which the SDK drops.
@@ -56,7 +56,8 @@ document.querySelector("#crisalix-widget").addEventListener(
 | `session_failed` | Start refused | `{ "code" }` — see below |
 
 `session_failed` codes: `modules_required`, `module_not_allowed`,
-`module_not_purchased`, `input_not_found`, `invalid_signature`,
+`module_not_purchased`, `input_not_found`, `case_not_completed`,
+`invalid_signature`,
 `link_expired`, `unknown_token`, `domain_not_allowed`, `clinic_id_required`.
 
 `refs` are opaque references: `case` (`cs_…`), `consultation` (`cn_…`),
@@ -65,9 +66,10 @@ document.querySelector("#crisalix-widget").addEventListener(
 `consultation` identifies the visit (it changes on every clinic launch) and
 `appointment` the booking; both are informational and not accepted as inputs.
 
-The `facial_mapping` output (`{ name, completed, items }`) lists every item
-with its product, quantity, unit, price, planned date, urgency and areas.
-Injection point coordinates are never sent.
+The `facial_mapping` output (`{ name, completed, items }`) names the plan,
+says whether it was finished and lists every item with its product, quantity,
+unit, price, planned date, urgency and areas. Injection point coordinates are
+never sent.
 
 Adding fields keeps version `1`. Removing or changing fields needs a new
 version, so read `version` and ignore fields you do not know.
