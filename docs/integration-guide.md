@@ -40,7 +40,7 @@ launching it without such a case fails with `case_not_completed`.
 | `capture` | Patient, clinic | Photos uploaded, 3D requested | `case` |
 | `self_assessment` | Patient, clinic | Intake, ranking and rating complete | `case` |
 | `booking` | Patient | Appointment request sent (preferred slot + up to two alternatives; the clinic confirms one) | `appointment` |
-| `facial_mapping` | Clinic | Doctor presses Continue (the consultation completes) | `consultation`, `treatment_plan` |
+| `facial_mapping` | Clinic | Doctor presses Continue in that session | `treatment_plan` |
 
 There are three ways to launch the widget:
 
@@ -83,16 +83,14 @@ confirmation); Crisalix only defines the token contract below and reads
 | `locale` | both | Optional, as `data-locale`. |
 
 A patient link is not single use and works until `exp`. A completed case
-shows the final screen again and re-sends its outputs. Every clinic launch
-opens a new consultation (a visit; patient-link and public launches open
-none). A clinic `self_assessment` launch ends on the final screen; to map the
+shows the final screen again and re-sends its outputs. A clinic `self_assessment` launch ends on the final screen; to map the
 face afterwards, store the `case` ref and send a new launch with
 `"modules": ["facial_mapping"]`. In that launch a `treatment_plan` input opens
-facial mapping on that plan, whose points and facial mapping carry over, and a
-`case` input starts a new plan for that case. With `self_assessment`, a
-`case` input continues (or, with `review`, reviews) that self-assessment. The
-`consultation` ref changes per session while the `treatment_plan` ref stays,
-and facial mapping completion is announced only after Continue in that visit.
+facial mapping on that plan and makes it the case's current plan, and a `case`
+input opens the case's current plan (a new one is created on the first save
+when the case has none). With `self_assessment`, a `case` input continues (or,
+with `review`, reviews) that self-assessment. Facial mapping completion is
+announced only after Continue in that session.
 
 ```html
 <script src="https://<crisalix-host>/widget.js?partner_id=YOUR_PARTNER_ID" defer
@@ -105,12 +103,11 @@ With `data-launch`, its claims replace `data-modules`, `data-clinic-*` and
 
 ## References
 
-Cases (`cs_…`), consultations (`cn_…`), treatment plans (`tp_…`) and
-appointments (`ap_…`) carry opaque references; database ids never leave the
-widget. Store `case` and `treatment_plan` and send them back as `inputs` of a
-signed clinic launch. `consultation` identifies the visit (it changes on every
-clinic launch) and `appointment` the booking; both are informational and not
-accepted as inputs.
+Cases (`cs_…`), treatment plans (`tp_…`) and appointments (`ap_…`) carry
+opaque references; database ids never leave the widget. Store `case` and
+`treatment_plan` and send them back as `inputs` of a signed clinic launch.
+`appointment` identifies the booking; it is informational and not accepted as
+an input. The former `consultation` ref (`cn_…`) is no longer sent.
 
 ## Prerequisites
 
@@ -162,8 +159,8 @@ is validated before the SDK is even served.
 | attribute | `data-modules` | **Yes** (without `data-launch`) | — | Comma-separated modules of a public launch, e.g. `self_assessment,booking`. Allowed: `capture`, `self_assessment`, `booking` — see [Modules and entries](#modules-and-entries). |
 | attribute | `data-launch` | No | — | A [signed launch](#signed-launches) built by your backend. Its claims replace `data-modules`, `data-clinic-*` and `data-doctor-*`. |
 | attribute | `data-clinic-id` | **Yes** (with a `partner_id`) | — | **Your** identifier for the clinic/microsite this page belongs to. First use auto-registers it on your account; every assessment started here is attributed to it. Use it to segment leads per location. |
-| attribute | `data-doctor-id` | No | — | **Your** identifier for the doctor/practitioner behind this page (any string up to 255 characters — it maps to nothing on Crisalix's side). Stored on every consultation started here, for attribution and reporting. Never exposed through the results API. |
-| attribute | `data-metadata` | No | — | A JSON **object** of your own data (the raw attribute must stay ≤ 2048 bytes), attached to every consultation started here, for attribution and reporting. Invalid JSON, non-object values, or oversized payloads are silently ignored — they never block the widget. Never exposed through the results API. |
+| attribute | `data-doctor-id` | No | — | **Your** identifier for the doctor/practitioner behind this page (any string up to 255 characters — it maps to nothing on Crisalix's side). Stored on every case started here, for attribution and reporting. Never exposed through the results API. |
+| attribute | `data-metadata` | No | — | A JSON **object** of your own data (the raw attribute must stay ≤ 2048 bytes), attached to every case started here, for attribution and reporting. Invalid JSON, non-object values, or oversized payloads are silently ignored — they never block the widget. Never exposed through the results API. |
 | attribute | `data-theme` | No | — | Brand theme key. |
 | attribute | `data-locale` | No | — | Widget language: `en`, `es`, `pt` or `fr`. Falls back to the clinic's locale, then your default locale, then `en`. An unsupported value is ignored, not an error. |
 | attribute | `data-title` | No | `Self-assessment` | Accessible `title` of the iframe. Set it to match `data-locale`. |

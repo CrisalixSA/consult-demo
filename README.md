@@ -58,6 +58,6 @@ widget runs (`capture`, `self_assessment`, `booking`). The clinic module
 (`data-launch`) that **your backend** builds with the launch secret Crisalix
 provides; a static page like this demo cannot do that. The optional
 `data-doctor-id` and `data-metadata` attributes let you attach your own data
-to each consultation.
+to each case.
 
 See [`docs/integration-guide.md`](docs/integration-guide.md) for every option.

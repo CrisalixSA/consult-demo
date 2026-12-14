@@ -24,14 +24,19 @@ document.querySelector("#crisalix-widget").addEventListener(
 - `window.CrisalixWidget` exists once the SDK has mounted. Subscribe after
   that, or attach `crisalix:<type>` listeners to the container, which work at
   any time.
-- In a `facial_mapping` session, Continue completes the consultation without
+- In a `facial_mapping` session, Continue finishes the treatment plan without
   leaving the page: the widget sends `module_completed` (`facial_mapping`) and
   `session_completed` right away and shows no final screen. The plan stays
   editable; close the widget or navigate when you receive `session_completed`.
-- In a `facial_mapping` session only Continue sends those completion events. Editing the
-  plan afterwards and reloading a page does not send them again; pressing
-  Continue again does. A repeated Continue with no changes sends identical
-  events, which the SDK drops.
+- In a `facial_mapping` session only Continue completes it: a session opened
+  after the plan was last finished starts with
+  `outputs.facial_mapping.completed` set to `false`. A session that was
+  already open when another session pressed Continue on the same plan reads
+  as completed. After Continue, every page load re-sends the completion
+  events with the current outputs: identical ones are dropped by the SDK, but
+  if the plan was edited after Continue you receive a new `module_completed`
+  and `session_completed` carrying the edited plan. If the case had no plan
+  yet, Continue creates an empty one, so a `treatment_plan` ref appears.
 - `module_completed:facial_mapping` and `outputs.facial_mapping` carry
   `{ name, completed, items }`, in `session_completed` and in `getResults()`.
   The `treatment_plan` module and its events no longer exist.
@@ -60,11 +65,11 @@ document.querySelector("#crisalix-widget").addEventListener(
 `invalid_signature`,
 `link_expired`, `unknown_token`, `domain_not_allowed`, `clinic_id_required`.
 
-`refs` are opaque references: `case` (`cs_…`), `consultation` (`cn_…`),
-`treatment_plan` (`tp_…`) and `appointment` (`ap_…`). Store `case` and
-`treatment_plan` and send them back as `inputs` of a signed clinic launch.
-`consultation` identifies the visit (it changes on every clinic launch) and
-`appointment` the booking; both are informational and not accepted as inputs.
+`refs` are opaque references: `case` (`cs_…`), `treatment_plan` (`tp_…`) and
+`appointment` (`ap_…`). Store `case` and `treatment_plan` and send them back
+as `inputs` of a signed clinic launch. `appointment` identifies the booking;
+it is informational and not accepted as an input. `consultation` (`cn_…`) is
+no longer sent: ignore it if you stored it.
 
 The `facial_mapping` output (`{ name, completed, items }`) names the plan,
 says whether it was finished and lists every item with its product, quantity,
@@ -133,7 +138,7 @@ and code defensively against unknown fields.
 |-------|------|-------------|
 | `version` | string | Envelope/result version (`1`). |
 | `status` | string | `in_progress` or `completed`. |
-| `refs` | object | Opaque references (`case`, `consultation`, `treatment_plan`, `appointment`) known so far. |
+| `refs` | object | Opaque references (`case`, `treatment_plan`, `appointment`) known so far. |
 | `outputs.self_assessment.status` | string | Status of the module. |
 | `outputs.self_assessment.ranked_regions` | string[] | The 8 facial region ids, ordered from the visitor's favorite to least favorite. |
 | `….ratings[]` | object[] | One entry per region the visitor rated (skipped regions are omitted). |
