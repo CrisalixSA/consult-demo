@@ -25,18 +25,17 @@ Integration is a single script tag:
 
 A launch names the **modules** it runs. You pick which modules run, never
 their order: the widget always runs `capture` → `self_assessment` →
-`booking` / `treatment_plan` → `facial_mapping`, and adds missing
-dependencies (`self_assessment` needs `capture` unless the case already has a
-3D model, `booking` and `treatment_plan` need a completed self-assessment,
-`facial_mapping` needs `treatment_plan`).
+`booking` / `facial_mapping`, and adds missing dependencies
+(`self_assessment` needs `capture` unless the case already has a 3D model,
+`booking` and `facial_mapping` need a completed self-assessment). A clinic
+launch therefore resolves to `[capture?, self_assessment?, facial_mapping]`.
 
 | Module | Audience | Done when | Output refs |
 |--------|----------|-----------|-------------|
 | `capture` | Patient, clinic | Photos uploaded, 3D requested | `case` |
 | `self_assessment` | Patient, clinic | Intake, ranking and rating complete | `case` |
 | `booking` | Patient | Appointment request sent (preferred slot + up to two alternatives; the clinic confirms one) | `appointment` |
-| `treatment_plan` | Clinic | Doctor presses Finish (the consultation completes) | `consultation`, `treatment_plan` |
-| `facial_mapping` | Clinic | Finished with the treatment plan | `consultation` |
+| `facial_mapping` | Clinic | Doctor presses Continue (the consultation completes) | `consultation`, `treatment_plan` |
 
 There are three ways to launch the widget:
 
@@ -44,11 +43,12 @@ There are three ways to launch the widget:
 |-------|-----------------|---------|
 | Public snippet (`data-modules`) | `capture`, `self_assessment`, `booking` | Always new |
 | Signed patient link (`kind: "patient"`) | `capture`, `self_assessment`, `booking` | Resumed by your `booking_ref` |
-| Signed clinic launch (`kind: "clinic"`) | `capture`, `self_assessment`, `treatment_plan`, `facial_mapping` | New, or the `inputs` it names |
+| Signed clinic launch (`kind: "clinic"`) | `capture`, `self_assessment`, `facial_mapping` | New, or the `inputs` it names |
 
 `capture`, `self_assessment` and `booking` need your Face Assessment
-purchase. `treatment_plan` and `facial_mapping` only run from a signed clinic
-launch. Any other combination fails at start with `session_failed` (see
+purchase. `facial_mapping` only runs from a signed clinic
+launch. The former `treatment_plan` module no longer exists and fails with
+`module_not_allowed`. Any other combination fails at start with `session_failed` (see
 [Events](api-reference.md#events)).
 
 Each module renders like its Crisalix app counterpart, minus the *Exit*
@@ -83,7 +83,7 @@ opens a new consultation (a visit; patient-link and public launches open
 none). A `treatment_plan` input opens it on that plan, whose points and
 facial mapping carry over, and a bare `case` opens it on the case. The
 `consultation` ref changes per session while the `treatment_plan` ref stays,
-and completion is announced only after Finish of that visit.
+and completion is announced only after Continue on Facial Mapping in that visit.
 
 ```html
 <script src="https://<crisalix-host>/widget.js?partner_id=YOUR_PARTNER_ID" defer

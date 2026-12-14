@@ -24,15 +24,17 @@ document.querySelector("#crisalix-widget").addEventListener(
 - `window.CrisalixWidget` exists once the SDK has mounted. Subscribe after
   that, or attach `crisalix:<type>` listeners to the container, which work at
   any time.
-- Finish completes the consultation without leaving the page: the widget
-  sends `module_completed` (`treatment_plan`, and `facial_mapping` when it
-  ran) and `session_completed` right away and shows no final screen. The plan
-  stays editable; close the widget or navigate when you receive
-  `session_completed`.
-- In the clinic flow only Finish sends those completion events. Editing the
+- Continue on Facial Mapping completes the consultation without leaving the
+  page: the widget sends `module_completed` (`facial_mapping`) and
+  `session_completed` right away and shows no final screen. The plan stays
+  editable; close the widget or navigate when you receive `session_completed`.
+- In the clinic flow only Continue sends those completion events. Editing the
   plan afterwards and reloading a page does not send them again; pressing
-  Finish again does. A repeated Finish with no changes sends identical events,
-  which the SDK drops.
+  Continue again does. A repeated Continue with no changes sends identical
+  events, which the SDK drops.
+- `module_completed:facial_mapping` and `outputs.facial_mapping` carry
+  `{ name, completed, items }`, in `session_completed` and in `getResults()`.
+  The `treatment_plan` module and its events no longer exist.
 - Every other event is re-sent on every page load and reopen; the SDK drops
   duplicates. A closed tab sends nothing, so abandonment is "started, never
   completed".
@@ -63,9 +65,9 @@ document.querySelector("#crisalix-widget").addEventListener(
 `consultation` identifies the visit (it changes on every clinic launch) and
 `appointment` the booking; both are informational and not accepted as inputs.
 
-The `treatment_plan` output lists every item with its product, quantity,
-unit, price, planned date, urgency and areas. Injection point coordinates are
-never sent.
+The `facial_mapping` output (`{ name, completed, items }`) lists every item
+with its product, quantity, unit, price, planned date, urgency and areas.
+Injection point coordinates are never sent.
 
 Adding fields keeps version `1`. Removing or changing fields needs a new
 version, so read `version` and ignore fields you do not know.
@@ -222,7 +224,7 @@ window.CrisalixWidget.catalog({
 |-------|------|-------------|
 | `query` | string | What the doctor typed. Empty when they have not searched. |
 | `category` | string or `null` | The category the doctor picked, or `null` for all. |
-| `injectable` | `true` or `null` | `true` when the doctor is placing a point on the face: return only injectables. `null`: return every product. If three pages in a row bring no injectable, the widget stops asking for more. |
+| `injectable` | `true`, `false` or `null` | `true` when the doctor is placing a point on the face: return only injectables. `false` when the doctor adds an other treatment (creams, laser…): return only non-injectables. `null`: return every product. If three pages in a row bring no matching product, the widget stops asking for more. |
 | `page` | number | Starts at `1`. The widget asks for the next page while `hasMore` is `true`. |
 
 The widget calls it when the product picker opens (`page: 1`), when the
