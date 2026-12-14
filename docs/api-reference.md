@@ -28,10 +28,14 @@ document.querySelector("#crisalix-widget").addEventListener(
   leaving the page: the widget sends `module_completed` (`facial_mapping`) and
   `session_completed` right away and shows no final screen. The plan stays
   editable; close the widget or navigate when you receive `session_completed`.
-- In a `facial_mapping` session only Continue completes it: until then
-  `outputs.facial_mapping.completed` is `false`, even when an earlier session
-  already finished the same plan. After Continue, reloading the page re-sends
-  the same completion events, which the SDK drops. If the case had no plan
+- In a `facial_mapping` session only Continue completes it: a session opened
+  after the plan was last finished starts with
+  `outputs.facial_mapping.completed` set to `false`. A session that was
+  already open when another session pressed Continue on the same plan reads
+  as completed. After Continue, every page load re-sends the completion
+  events with the current outputs: identical ones are dropped by the SDK, but
+  if the plan was edited after Continue you receive a new `module_completed`
+  and `session_completed` carrying the edited plan. If the case had no plan
   yet, Continue creates an empty one, so a `treatment_plan` ref appears.
 - `module_completed:facial_mapping` and `outputs.facial_mapping` carry
   `{ name, completed, items }`, in `session_completed` and in `getResults()`.
