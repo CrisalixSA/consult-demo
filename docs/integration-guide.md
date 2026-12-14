@@ -40,7 +40,7 @@ launching it without such a case fails with `case_not_completed`.
 | `capture` | Patient, clinic | Photos uploaded, 3D requested | `case` |
 | `self_assessment` | Patient, clinic | Intake, ranking and rating complete | `case` |
 | `booking` | Patient | Appointment request sent (preferred slot + up to two alternatives; the clinic confirms one) | `appointment` |
-| `facial_mapping` | Clinic | Doctor presses Finish (the consultation completes) | `consultation`, `treatment_plan` |
+| `facial_mapping` | Clinic | Doctor presses Continue (the consultation completes) | `consultation`, `treatment_plan` |
 
 There are three ways to launch the widget:
 
@@ -51,7 +51,9 @@ There are three ways to launch the widget:
 | Signed clinic launch (`kind: "clinic"`) | `capture`, `self_assessment`, or `facial_mapping` alone | New, or the `inputs` it names (`facial_mapping` needs a completed case) |
 
 `capture`, `self_assessment` and `booking` need your Face Assessment
-purchase. `facial_mapping` only runs from a signed clinic launch. Any other combination fails at start with `session_failed` (see
+purchase. `facial_mapping` only runs from a signed clinic
+launch. The former `treatment_plan` module no longer exists and fails with
+`module_not_allowed`. Any other combination fails at start with `session_failed` (see
 [Events](api-reference.md#events)).
 
 Each module renders like its Crisalix app counterpart, minus the *Exit*
@@ -90,7 +92,7 @@ facial mapping on that plan, whose points and facial mapping carry over, and a
 `case` input starts a new plan for that case. With `self_assessment`, a
 `case` input continues (or, with `review`, reviews) that self-assessment. The
 `consultation` ref changes per session while the `treatment_plan` ref stays,
-and facial mapping completion is announced only after Finish of that visit.
+and facial mapping completion is announced only after Continue in that visit.
 
 ```html
 <script src="https://<crisalix-host>/widget.js?partner_id=YOUR_PARTNER_ID" defer
