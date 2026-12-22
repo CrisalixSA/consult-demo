@@ -39,10 +39,10 @@ document.querySelector("#crisalix-widget").addEventListener(
   duplicates. A closed tab sends nothing, so abandonment is "started, never
   completed".
 
-### Envelope (version `1`)
+### Envelope (version `2`)
 
 ```json
-{ "source": "crisalix-widget", "type": "module_completed", "module": "self_assessment", "version": "1",
+{ "source": "crisalix-widget", "type": "module_completed", "module": "self_assessment", "version": "2",
   "refs": { "case": "cs_8f3k..." }, "data": { } }
 ```
 
@@ -69,11 +69,17 @@ before 22 Dec 2026). Store `case` and
 
 The `facial_mapping` output (`{ name, completed, items }`) names the plan,
 says whether it was finished and lists every item with its product, quantity,
-unit, price, planned date, urgency and areas. Injection point coordinates are
+unit, price, urgency and areas. Injection point coordinates are
 never sent.
 
-Adding fields keeps version `1`. Removing or changing fields needs a new
+Adding fields keeps version `2`. Removing or changing fields needs a new
 version, so read `version` and ignore fields you do not know.
+
+Version `2` changed:
+
+- `refs.appointment` is now `refs.booking`.
+- The `booking` output `status` says `booked` instead of `scheduled`, and can be `no_show`.
+- `facial_mapping` items no longer carry `planned_for`.
 
 ## `CrisalixWidget.getResults([options])`
 
@@ -108,7 +114,7 @@ and code defensively against unknown fields.
 
 ```json
 {
-  "version": "1",
+  "version": "2",
   "status": "completed",
   "refs": { "case": "cs_8f3k..." },
   "outputs": {
@@ -132,7 +138,7 @@ and code defensively against unknown fields.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `version` | string | Envelope/result version (`1`). |
+| `version` | string | Envelope/result version (`2`). |
 | `status` | string | `in_progress` or `completed`. |
 | `refs` | object | Opaque references (`case`, `consultation`, `treatment_plan`, `booking`) known so far. |
 | `outputs.self_assessment.status` | string | Status of the module. |
