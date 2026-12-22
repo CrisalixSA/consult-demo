@@ -39,7 +39,7 @@ launching it without such a case fails with `case_not_completed`.
 |--------|----------|-----------|-------------|
 | `capture` | Patient, clinic | Photos uploaded, 3D requested | `case` |
 | `self_assessment` | Patient, clinic | Intake, ranking and rating complete | `case` |
-| `booking` | Patient | Appointment request sent (preferred slot + up to two alternatives; the clinic confirms one) | `appointment` |
+| `booking` | Patient | Consultation request sent (preferred slot + up to two alternatives; the clinic confirms one) | `booking` |
 | `facial_mapping` | Clinic | Doctor presses Continue (the consultation completes) | `consultation`, `treatment_plan` |
 
 There are three ways to launch the widget:
@@ -106,10 +106,10 @@ With `data-launch`, its claims replace `data-modules`, `data-clinic-*` and
 ## References
 
 Cases (`cs_…`), consultations (`cn_…`), treatment plans (`tp_…`) and
-appointments (`ap_…`) carry opaque references; database ids never leave the
+bookings (`cn_…`, or `ap_…` for bookings made before 22 Dec 2026) carry opaque references; database ids never leave the
 widget. Store `case` and `treatment_plan` and send them back as `inputs` of a
 signed clinic launch. `consultation` identifies the visit (it changes on every
-clinic launch) and `appointment` the booking; both are informational and not
+clinic launch) and `booking` the booked consultation; both are informational and not
 accepted as inputs.
 
 ## Prerequisites
