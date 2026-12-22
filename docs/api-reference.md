@@ -69,7 +69,7 @@ before 22 Dec 2026). Store `case` and
 
 The `facial_mapping` output (`{ name, completed, items }`) names the plan,
 says whether it was finished and lists every item with its product, quantity,
-unit, price, urgency and areas. Injection point coordinates are
+unit, price per session, number of sessions (`sessions`), urgency and areas. Injection point coordinates are
 never sent.
 
 Adding fields keeps version `2`. Removing or changing fields needs a new
@@ -79,7 +79,7 @@ Version `2` changed:
 
 - `refs.appointment` is now `refs.booking`.
 - The `booking` output `status` says `booked` instead of `scheduled`, and can be `no_show`.
-- `facial_mapping` items no longer carry `planned_for`.
+- `facial_mapping` items no longer carry `planned_for`; they add `sessions`, and `price` is the price of one session.
 
 ## `CrisalixWidget.getResults([options])`
 
