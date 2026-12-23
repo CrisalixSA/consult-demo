@@ -39,10 +39,10 @@ document.querySelector("#crisalix-widget").addEventListener(
   duplicates. A closed tab sends nothing, so abandonment is "started, never
   completed".
 
-### Envelope (version `1`)
+### Envelope (version `2`)
 
 ```json
-{ "source": "crisalix-widget", "type": "module_completed", "module": "self_assessment", "version": "1",
+{ "source": "crisalix-widget", "type": "module_completed", "module": "self_assessment", "version": "2",
   "refs": { "case": "cs_8f3k..." }, "data": { } }
 ```
 
@@ -61,18 +61,26 @@ document.querySelector("#crisalix-widget").addEventListener(
 `link_expired`, `unknown_token`, `domain_not_allowed`, `clinic_id_required`.
 
 `refs` are opaque references: `case` (`cs_…`), `consultation` (`cn_…`),
-`treatment_plan` (`tp_…`) and `appointment` (`ap_…`). Store `case` and
+`treatment_plan` (`tp_…`) and `booking` (`cn_…`, or `ap_…` for bookings made
+before 22 Dec 2026). Store `case` and
 `treatment_plan` and send them back as `inputs` of a signed clinic launch.
 `consultation` identifies the visit (it changes on every clinic launch) and
-`appointment` the booking; both are informational and not accepted as inputs.
+`booking` the booked consultation; both are informational and not accepted as inputs.
 
 The `facial_mapping` output (`{ name, completed, items }`) names the plan,
-says whether it was finished and lists every item with its product, quantity,
-unit, price, planned date, urgency and areas. Injection point coordinates are
+says whether it was finished and lists every item the patient has not declined, with its product, quantity,
+unit, price per session, number of sessions (`sessions`), urgency and areas. Injection point coordinates are
 never sent.
 
-Adding fields keeps version `1`. Removing or changing fields needs a new
+Adding fields keeps version `2`. Removing or changing fields needs a new
 version, so read `version` and ignore fields you do not know.
+
+Version `2` changed:
+
+- `refs.appointment` is now `refs.booking`.
+- The `booking` output `status` says `booked` instead of `scheduled`, and can be `no_show`.
+- `facial_mapping` items no longer carry `planned_for`; they add `sessions`, and `price` is the price of one session (a number with up to 2 decimals).
+- `facial_mapping` leaves out the items the patient declined.
 
 ## `CrisalixWidget.getResults([options])`
 
@@ -107,7 +115,7 @@ and code defensively against unknown fields.
 
 ```json
 {
-  "version": "1",
+  "version": "2",
   "status": "completed",
   "refs": { "case": "cs_8f3k..." },
   "outputs": {
@@ -131,9 +139,9 @@ and code defensively against unknown fields.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `version` | string | Envelope/result version (`1`). |
+| `version` | string | Envelope/result version (`2`). |
 | `status` | string | `in_progress` or `completed`. |
-| `refs` | object | Opaque references (`case`, `consultation`, `treatment_plan`, `appointment`) known so far. |
+| `refs` | object | Opaque references (`case`, `consultation`, `treatment_plan`, `booking`) known so far. |
 | `outputs.self_assessment.status` | string | Status of the module. |
 | `outputs.self_assessment.ranked_regions` | string[] | The 8 facial region ids, ordered from the visitor's favorite to least favorite. |
 | `….ratings[]` | object[] | One entry per region the visitor rated (skipped regions are omitted). |
@@ -177,14 +185,14 @@ confirms one of them in the clinic console.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `scheduled_at` | string \| null | ISO 8601. While `requested`, the patient's preferred slot; once `scheduled`, the slot the clinic confirmed. `null` before booking. |
-| `status` | string \| null | `requested` (waiting for the clinic), `scheduled` (confirmed), `completed` or `cancelled`. `null` before booking. |
+| `scheduled_at` | string \| null | ISO 8601. While `requested`, the patient's preferred slot; once `booked`, the slot the clinic confirmed. `null` before booking. |
+| `status` | string \| null | `requested` (waiting for the clinic), `booked` (confirmed), `completed`, `cancelled` or `no_show`. `null` before booking. |
 | `alternatives` | string[] | ISO 8601 alternative slots the patient proposed, at most two. Empty when there are none, before booking and after the clinic confirms. |
 | `doctor_name` | string \| null | The booked doctor, when known. |
 
-The `booking` module is done, and `refs.appointment` is set, as soon as the
+The `booking` module is done, and `refs.booking` is set, as soon as the
 request is sent (`requested`); it does not wait for the clinic to confirm. A
-case holds one open booking (`requested` or `scheduled`) at a time. Invalid
+case holds one open booking (`requested` or `booked`) at a time. Invalid
 input (a past, repeated or incomplete slot) keeps the patient on the booking
 form with a field error; no event is sent until the request is valid.
 
