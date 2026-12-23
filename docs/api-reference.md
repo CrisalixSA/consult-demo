@@ -79,7 +79,7 @@ Version `2` changed:
 
 - `refs.appointment` is now `refs.booking`.
 - The `booking` output `status` says `booked` instead of `scheduled`, and can be `no_show`.
-- `facial_mapping` items no longer carry `planned_for`; they add `sessions`, and `price` is the price of one session.
+- `facial_mapping` items no longer carry `planned_for`; they add `sessions`, and `price` is the price of one session (a number with up to 2 decimals).
 
 ## `CrisalixWidget.getResults([options])`
 
