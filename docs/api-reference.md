@@ -68,7 +68,7 @@ before 22 Dec 2026). Store `case` and
 `booking` the booked consultation; both are informational and not accepted as inputs.
 
 The `facial_mapping` output (`{ name, completed, items }`) names the plan,
-says whether it was finished and lists every item with its product, quantity,
+says whether it was finished and lists every item the patient has not declined, with its product, quantity,
 unit, price per session, number of sessions (`sessions`), urgency and areas. Injection point coordinates are
 never sent.
 
@@ -80,6 +80,7 @@ Version `2` changed:
 - `refs.appointment` is now `refs.booking`.
 - The `booking` output `status` says `booked` instead of `scheduled`, and can be `no_show`.
 - `facial_mapping` items no longer carry `planned_for`; they add `sessions`, and `price` is the price of one session (a number with up to 2 decimals).
+- `facial_mapping` leaves out the items the patient declined.
 
 ## `CrisalixWidget.getResults([options])`
 
